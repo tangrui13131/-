@@ -1,7 +1,7 @@
-# 星辰健康管理系统 — 开发部署文档
+# 星辰企业管理系统 — 开发部署文档
 
 > 适用版本：v3.9.2 ｜ 适用系统：Windows / Linux / macOS
-> 本文覆盖：环境准备 → 数据库初始化 → 后端配置与启动 → 双前端启动 → 生产部署 → 常见问题
+> 本文覆盖：环境准备 → 数据库初始化 → 后端配置与启动 → 前端启动 → 生产部署 → 常见问题
 
 ---
 
@@ -30,7 +30,7 @@
 | 软件 | 版本 | 说明 |
 |------|------|------|
 | JDK | 17+ | **必须 17 及以上**（Spring Boot 4.0 要求），推荐 JDK 21 |
-| Node.js | 18+ | 双前端均要求，推荐 20 LTS |
+| Node.js | 18+ | 管理后台前端要求，推荐 20 LTS |
 | Maven | 3.8+ | 后端构建 |
 | MySQL | 8.0+ | 数据库，建议修改默认密码 |
 | Redis | 6.0+ | Token 存储 / 缓存 / 会话，**必装**（系统强依赖） |
@@ -47,10 +47,10 @@ mysql --version    # 需 8.0+
 redis-cli ping     # 返回 PONG 表示 Redis 可用
 ```
 
-- Windows 下 Redis 可使用 [tporadowski/redis](https://github.com/tporadowski/redis/releases)（5.x 兼容可用）或 Memurai（6.x 兼容）
+- Windows 下 Redis 可使用 [tporadowski/redis](https://github.com/tporadowski/redis/releases) 或 Memurai
 - Redis 不在 PATH 时，可直接运行仓库根目录的 `一键启动.bat`（自动检测启动 MySQL 与 Redis）
 
-### 1.3 建议的注意事项
+### 1.3 注意事项
 
 - MySQL 服务名称一般为 `MySQL80`（Windows 服务）
 - 开发环境前后端通过 Vite 代理打通，**无需**处理浏览器跨域；
@@ -161,11 +161,9 @@ spring:
       password:          # Redis 密码（本地无密码则留空）
 ```
 
-> Redis 密码同样可改用 `${REDIS_PASSWORD:}` 环境变量形式覆盖（需自行修改注入方式）。
-
 ### 3.4 AI 助手配置（可选，不影响系统其他功能）
 
-管理后台与本地图标助手使用火山方舟（豆包大模型）。**API Key 绝不能写进 `application.yml` 等入库文件**，有两种安全注入方式：
+AI 智能助手使用火山方舟（豆包大模型）。**API Key 绝不能写进 `application.yml` 等入库文件**，有两种安全注入方式：
 
 **方式 A（推荐）：环境变量**
 
@@ -211,7 +209,7 @@ java -jar xingchen-admin/target/xingchen-admin.jar
 # Windows 也可双击根目录「一键启动.bat」完成 MySQL/Redis 检查 + 后端启动
 ```
 
-成功标志：控制台输出 `( ♥◠‿◠)ﾉﾞ  XingChen启动成功`，且无 `ERROR` 日志。
+成功标志：控制台输出启动成功横幅，且无 `ERROR` 日志。
 
 验证：
 
@@ -232,7 +230,7 @@ curl http://localhost:8080/captchaImage
 
 ## 四、前端配置与启动
 
-### 4.1 管理后台前端（XingChen-Vue3）
+### 管理后台前端（XingChen-Vue3）
 
 ```bash
 cd XingChen-Vue3
@@ -245,24 +243,11 @@ npm run build:prod   # 生产构建，输出 dist/
 - 开发代理已配置：`/dev-api` → `http://localhost:8080`（免跨域）
 - 环境文件：`.env.development` / `.env.production`（仅定义 `VITE_APP_BASE_API = /dev-api`、`/prod-api`，无敏感信息）
 
-### 4.2 用户前台前端（xingchen-ui-user）
-
-```bash
-cd xingchen-ui-user
-npm install
-npm run dev          # 开发模式，端口 81（vite.config.js 中指定）
-npm run build:prod   # 生产构建
-```
-
-- 开发地址：http://localhost:81
-- 开发代理：`/dev-api` → `http://localhost:8080`
-
-### 4.3 登录验证
+### 登录验证
 
 | 端 | 地址 | 账号 |
 |----|------|------|
 | 管理后台 | http://localhost:5173 | admin / admin123 |
-| 用户前台 | http://localhost:81 | 注册新账号，或用 ry / admin123 |
 
 ---
 
@@ -272,9 +257,8 @@ npm run build:prod   # 生产构建
 
 ```
                  ┌── Nginx (80/443)
-                 │   ├── /  → admin-ui 静态文件（XingChen-Vue3/dist）
-                 │   ├── /user → user-ui 静态文件（xingchen-ui-user/dist）
-                 │   └── /prod-api、/user-api → http://127.0.0.1:8080
+                 │   ├── /  → 管理后台静态文件（XingChen-Vue3/dist）
+                 │   └── /prod-api → http://127.0.0.1:8080
                  │
 后端 jar（systemd 守护）→ MySQL → Redis
 ```
@@ -287,12 +271,12 @@ mvn clean package -DskipTests -f XingChen-Vue/pom.xml
 
 # systemd 服务文件示例 /etc/systemd/system/xingchen.service
 [Unit]
-Description=XingChen Health System
+Description=XingChen Management System
 After=network.target mysql.service redis.service
 
 [Service]
 WorkingDirectory=/opt/xingchen
-ExecStart=/usr/bin/java -DARK_API_KEY=%{ARK_API_KEY} -jar /opt/xingchen/xingchen-admin.jar
+ExecStart=/usr/bin/java -jar /opt/xingchen/xingchen-admin.jar
 Environment=ARK_API_KEY=你的真实Key      # 或用 secrets 文件管理
 Environment=DB_HOST=127.0.0.1 DB_NAME=ry-vue DB_USERNAME=xingchen DB_PASSWORD=数据库密码
 Environment=DRUID_CONSOLE_PWD=强密码
@@ -319,11 +303,6 @@ server {
         root /opt/xingchen/admin-ui;
         try_files $uri $uri/ /index.html;
     }
-    # 用户前台（按需挂子路径或独立域名）
-    location /user {
-        root /opt/xingchen/user-ui;
-        try_files $uri $uri/ /user/index.html;
-    }
     # 后端 API
     location /prod-api/ {
         proxy_pass http://127.0.0.1:8080/;
@@ -331,12 +310,6 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_read_timeout 300s;     # AI SSE 需要
         proxy_buffering off;          # AI SSE 流式必需
-    }
-    location /user-api/ {
-        proxy_pass http://127.0.0.1:8080/;
-        proxy_set_header Host $host;
-        proxy_read_timeout 300s;
-        proxy_buffering off;
     }
     # 上传文件路径（后端 xingchen.profile 指向目录）
     location /profile/ {
@@ -360,7 +333,7 @@ server {
 
 ### 5.2 Windows 服务器部署
 
-1. 构建产物拷贝到服务器（jar + 两个 dist 目录）
+1. 构建产物拷贝到服务器（jar + dist 目录）
 2. 用 NSSM 或计划任务注册后端 jar 为 Windows 服务
 3. Windows 版 Nginx 按上述配置反向代理
 4. 环境变量通过「系统属性 → 环境变量」全局设置（ARK_API_KEY 等）
@@ -401,7 +374,7 @@ SQL 脚本没按第 2.2 节的**顺序**执行完整。`task.sql` / `redemption.
 ### Q5：AI 助手提示「AI 服务未配置 API Key」
 Key 尚未注入。确认 `application-local.yml` 存在且已填 Key，或环境变量 `ARK_API_KEY` 已在**启动后端的终端/服务**中生效。
 
-### Q6：AI 无多模态/流式输出异常
+### Q6：AI 流式输出异常
 检查部署在生产 Nginx 时是否设置了 `proxy_buffering off` 且 `proxy_read_timeout ≥ 300s`。
 
 ### Q7：Windows 启动.bat 闪退
@@ -429,4 +402,4 @@ npm config set registry https://registry.npmmirror.com
 
 ---
 
-*文档维护：星辰健康管理系统项目组 ｜ 更新日期：2026-09-09*
+*文档维护：星辰企业管理系统项目组 ｜ 更新日期：2026-09-09*
