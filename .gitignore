@@ -1,0 +1,121 @@
+# 依赖目录
+node_modules/
+**/node_modules/
+
+# 构建输出
+dist/
+**/dist/
+build/
+deploy/
+
+# IDE 配置
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 日志文件
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 临时文件
+*.tmp
+*.bak
+*.swp
+*~
+
+# Maven
+target/
+**/target/
+*.class
+*.jar
+*.war
+
+# Gradle
+.gradle
+!gradle/wrapper/gradle-wrapper.jar
+
+# 包锁文件
+package-lock.json
+yarn.lock
+
+# 编辑器文件
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.local
+
+# 其他
+*.xml.versionsBackup
+rebel.xml
+nbproject/private/
+nbbuild/
+.nb-gradle/
+
+# Trae 工具目录
+.trae/
+**/.trae/
+
+# 子目录的 .git 文件夹
+**/.git/
+
+# 压缩包
+*.zip
+*.rar
+*.7z
+
+# 环境配置文件
+.env*
+
+# 本地配置文件和脚本
+*.ini
+fix_password.py
+
+# ---------------------------------------------------------------------
+# Spring Boot 多环境配置
+# 屏蔽所有自定义 profile 的 application-*.yml（如 application-prod.yml），
+# 仅保留 application.yml 主配置可被跟踪。生产环境配置由运维通过
+# 部署脚本或环境变量单独管理，避免密钥/连接串误提交。
+# ---------------------------------------------------------------------
+**/application-*.yml
+!**/application.yml
+!**/application-druid.yml
+# 本地开发密钥文件（真实 Key 存放处，绝不入库）
+**/application-local.yml
+
+# 允许 application-prod.yml.example 等模板文件提交
+!*.example
+
+# AI 工具生成的临时文件
+**/.playwright-cli/
+**/.zcode/
+**/.qoder/
+
+# 本地 MySQL 配置
+XingChen-Vue3/my.ini
+
+# 嵌套遗留前端目录
+XingChen-Vue3/xingchen-ui/
+
+# 嵌套遗留管理目录
+XingChen-Vue3/target
+query
+
+# 测试覆盖率
+tests/**/coverage/

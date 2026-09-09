@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xingchen.system.mapper.SysTaskMapper">
+
+    <resultMap type="SysTask" id="SysTaskResult">
+        <result property="id"           column="id"            />
+        <result property="taskTitle"    column="task_title"    />
+        <result property="taskContent"  column="task_content"  />
+        <result property="assigneeId"   column="assignee_id"   />
+        <result property="creatorId"    column="creator_id"    />
+        <result property="status"       column="status"        />
+        <result property="acceptTime"   column="accept_time"   />
+        <result property="finishResult" column="finish_result" />
+        <result property="finishTime"   column="finish_time"   />
+        <result property="rejectReason" column="reject_reason" />
+        <result property="createTime"   column="create_time"   />
+        <result property="remark"       column="remark"        />
+        <result property="assigneeName" column="assignee_name" />
+        <result property="creatorName"  column="creator_name"  />
+    </resultMap>
+
+    <sql id="selectTaskVo">
+        select t.id, t.task_title, t.task_content, t.assignee_id, t.creator_id, t.status,
+               t.accept_time, t.finish_result, t.finish_time, t.reject_reason, t.create_time, t.remark,
+               u.nick_name as assignee_name, c.nick_name as creator_name
+        from sys_task t
+             left join sys_user u on t.assignee_id = u.user_id
+             left join sys_user c on t.creator_id = c.user_id
+    </sql>
+
+    <select id="selectTaskList" parameterType="SysTask" resultMap="SysTaskResult">
+        <include refid="selectTaskVo"/>
+        <where>
+            <if test="assigneeId != null "> and t.assignee_id = #{assigneeId}</if>
+            <if test="status != null and status != ''"> and t.status = #{status}</if>
+            <if test="taskTitle != null and taskTitle != ''"> and t.task_title like concat('%', #{taskTitle}, '%')</if>
+        </where>
+        order by t.create_time desc
+    </select>
+
+    <select id="selectTaskById" parameterType="Long" resultMap="SysTaskResult">
+        <include refid="selectTaskVo"/>
+        where t.id = #{id}
+    </select>
+
+    <insert id="insertTask" parameterType="SysTask" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_task
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskTitle != null">task_title,</if>
+            <if test="taskContent != null">task_content,</if>
+            <if test="assigneeId != null">assignee_id,</if>
+            <if test="creatorId != null">creator_id,</if>
+            <if test="status != null">status,</if>
+            <if test="acceptTime != null">accept_time,</if>
+            <if test="finishResult != null">finish_result,</if>
+            <if test="finishTime != null">finish_time,</if>
+            <if test="rejectReason != null">reject_reason,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskTitle != null">#{taskTitle},</if>
+            <if test="taskContent != null">#{taskContent},</if>
+            <if test="assigneeId != null">#{assigneeId},</if>
+            <if test="creatorId != null">#{creatorId},</if>
+            <if test="status != null">#{status},</if>
+            <if test="acceptTime != null">#{acceptTime},</if>
+            <if test="finishResult != null">#{finishResult},</if>
+            <if test="finishTime != null">#{finishTime},</if>
+            <if test="rejectReason != null">#{rejectReason},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <select id="selectAssigneeOptions" parameterType="Long" resultType="com.xingchen.common.core.domain.entity.SysUser">
+        select u.user_id as userId, u.nick_name as nickName
+        from sys_user u
+        where u.del_flag = '0' and u.status = '0'
+          and u.user_id not in (
+              select ur.user_id from sys_user_role ur
+              inner join sys_role r on ur.role_id = r.role_id
+              where r.role_key = 'admin' and r.del_flag = '0'
+          )
+        <if test="deptId != null"> and u.dept_id = #{deptId}</if>
+        order by u.user_id
+    </select>
+
+    <delete id="deleteTaskById" parameterType="Long">
+        delete from sys_task where id = #{id}
+    </delete>
+
+    <update id="updateTask" parameterType="SysTask">
+        update sys_task
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="taskTitle != null">task_title = #{taskTitle},</if>
+            <if test="taskContent != null">task_content = #{taskContent},</if>
+            <if test="assigneeId != null">assignee_id = #{assigneeId},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="acceptTime != null">accept_time = #{acceptTime},</if>
+            <if test="finishResult != null">finish_result = #{finishResult},</if>
+            <if test="finishTime != null">finish_time = #{finishTime},</if>
+            <if test="rejectReason != null">reject_reason = #{rejectReason},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+</mapper>

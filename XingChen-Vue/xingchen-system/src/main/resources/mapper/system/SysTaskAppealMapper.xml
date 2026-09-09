@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.xingchen.system.mapper.SysTaskAppealMapper">
+
+    <resultMap type="SysTaskAppeal" id="SysTaskAppealResult">
+        <result property="id"          column="id"           />
+        <result property="taskId"      column="task_id"      />
+        <result property="userId"      column="user_id"      />
+        <result property="appealType"  column="appeal_type"  />
+        <result property="content"     column="content"      />
+        <result property="reply"       column="reply"        />
+        <result property="status"      column="status"       />
+        <result property="replyTime"   column="reply_time"   />
+        <result property="replierId"   column="replier_id"   />
+        <result property="createTime"  column="create_time"  />
+        <result property="taskTitle"   column="task_title"   />
+        <result property="userName"    column="user_name"    />
+        <result property="creatorId"   column="creator_id"   />
+        <result property="creatorName" column="creator_name" />
+    </resultMap>
+
+    <sql id="selectTaskAppealVo">
+        select a.id, a.task_id, a.user_id, a.appeal_type, a.content, a.reply, a.status,
+               a.reply_time, a.replier_id, a.create_time,
+               t.task_title as task_title, t.creator_id as creator_id,
+               u.nick_name as user_name, c.nick_name as creator_name
+        from sys_task_appeal a
+             left join sys_task t on a.task_id = t.id
+             left join sys_user u on a.user_id = u.user_id
+             left join sys_user c on t.creator_id = c.user_id
+    </sql>
+
+    <select id="selectTaskAppealList" parameterType="SysTaskAppeal" resultMap="SysTaskAppealResult">
+        <include refid="selectTaskAppealVo"/>
+        <where>
+            <if test="taskId != null "> and a.task_id = #{taskId}</if>
+            <if test="userId != null "> and a.user_id = #{userId}</if>
+            <if test="appealType != null and appealType != ''"> and a.appeal_type = #{appealType}</if>
+            <if test="status != null and status != ''"> and a.status = #{status}</if>
+            <if test="scopeUserId != null ">
+                and (a.user_id = #{scopeUserId}
+                     or a.task_id in (select t2.id from sys_task t2 where t2.creator_id = #{scopeUserId}))
+            </if>
+        </where>
+        order by a.create_time desc
+    </select>
+
+    <select id="selectTaskAppealById" parameterType="Long" resultMap="SysTaskAppealResult">
+        <include refid="selectTaskAppealVo"/>
+        where a.id = #{id}
+    </select>
+
+    <insert id="insertTaskAppeal" parameterType="SysTaskAppeal" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_task_appeal
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">task_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="appealType != null">appeal_type,</if>
+            <if test="content != null">content,</if>
+            <if test="reply != null">reply,</if>
+            <if test="status != null">status,</if>
+            <if test="replyTime != null">reply_time,</if>
+            <if test="replierId != null">replier_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">#{taskId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="appealType != null">#{appealType},</if>
+            <if test="content != null">#{content},</if>
+            <if test="reply != null">#{reply},</if>
+            <if test="status != null">#{status},</if>
+            <if test="replyTime != null">#{replyTime},</if>
+            <if test="replierId != null">#{replierId},</if>
+        </trim>
+    </insert>
+
+    <update id="updateTaskAppeal" parameterType="SysTaskAppeal">
+        update sys_task_appeal
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="taskId != null">task_id = #{taskId},</if>
+            <if test="appealType != null">appeal_type = #{appealType},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="reply != null">reply = #{reply},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="replyTime != null">reply_time = #{replyTime},</if>
+            <if test="replierId != null">replier_id = #{replierId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTaskAppealByTaskId" parameterType="Long">
+        delete from sys_task_appeal where task_id = #{taskId}
+    </delete>
+
+</mapper>
