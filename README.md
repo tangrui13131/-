@@ -158,6 +158,7 @@ cd XingChen-Vue3 && npm install && npm run dev
 | 文档 | 说明 |
 |------|------|
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | **开发部署文档**：环境搭建、数据库初始化、开发/生产部署全流程 |
+| [docs/DEPLOYMENT-WINDOWS.md](docs/DEPLOYMENT-WINDOWS.md) | **Windows 部署文档**：从零开始的 Windows 详细部署步骤（含踩坑速查） |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | **使用手册**：管理后台各模块操作指南 |
 | [XingChen-Vue/doc/星辰环境使用手册.docx](XingChen-Vue/doc/星辰环境使用手册.docx) | 环境使用手册（Word 版） |
 
