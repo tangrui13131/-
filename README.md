@@ -63,7 +63,6 @@
 │   └── doc/                   # 环境使用手册（Word 版）
 ├── XingChen-Vue3/         # 管理后台前端（Vue3 + Element Plus + Vite 6）
 ├── docs/                  # 项目文档（部署文档、使用手册）
-└── 一键启动.bat           # Windows 一键启动脚本（开发环境）
 ```
 
 ---

@@ -48,7 +48,6 @@ redis-cli ping     # 返回 PONG 表示 Redis 可用
 ```
 
 - Windows 下 Redis 可使用 [tporadowski/redis](https://github.com/tporadowski/redis/releases) 或 Memurai
-- Redis 不在 PATH 时，可直接运行仓库根目录的 `一键启动.bat`（自动检测启动 MySQL 与 Redis）
 
 ### 1.3 注意事项
 
@@ -205,8 +204,6 @@ mvn clean package -DskipTests
 
 # 启动
 java -jar xingchen-admin/target/xingchen-admin.jar
-
-# Windows 也可双击根目录「一键启动.bat」完成 MySQL/Redis 检查 + 后端启动
 ```
 
 成功标志：控制台输出启动成功横幅，且无 `ERROR` 日志。
