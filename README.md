@@ -1,222 +1,175 @@
-# 星辰健康管理系统 (XingChen Health Management System)
+# 星辰健康管理系统（XingChen）v3.9.2
 
-基于 Spring Boot + Vue3 的智能健康管理系统，融合健康打卡、积分激励、AI 健康助手等核心功能，以温馨治愈风格为用户提供全方位的健康管理服务。
+> 基于 Spring Boot 4.0 + Vue 3 前后端分离的企业级员工健康管理平台，融合「健康打卡 → 积分激励 → 积分兑换 → AI 智能分析」的数字化健康管理闭环。
 
-## 项目简介
+[![JDK](https://img.shields.io/badge/JDK-17-blue)](https://adoptium.net/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0.3-brightgreen)](https://spring.io/projects/spring-boot)
+[![Vue](https://img.shields.io/badge/Vue-3.5-42b883)](https://vuejs.org/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0-4479a1)](https://www.mysql.com/)
+[![Redis](https://img.shields.io/badge/Redis-6%2B-dc382d)](https://redis.io/)
 
-星辰健康管理系统是一款面向普通用户和健康管理人员的综合性健康管理平台。系统通过每日健康打卡、积分奖励机制、健康商品兑换等特色功能，激励用户养成健康的生活习惯；同时集成 AI 健康助手，为用户提供智能化的健康咨询与建议。管理后台提供完善的用户管理、权限控制、数据监控等功能，便于运营人员高效管理。
+---
 
-## 功能架构
+## 一、项目概述
 
-```
-健康管理系统
-├── 用户端功能
-│   ├── 健康打卡 ── 每日打卡 / 打卡记录 / 打卡提醒
-│   ├── 积分管理 ── 积分获取 / 积分查询 / 积分明细
-│   ├── 健康商品兑换 ── 商品浏览 / 积分兑换 / 兑换记录
-│   ├── 我的健康数据 ── 健康数据查看 / 数据导出
-│   └── AI 健康助手 ── 智能健康咨询 / 对话记录
-│
-├── 管理后台功能
-│   ├── 系统管理 ── 参数配置 / 字典管理
-│   ├── 权限管理 ── 用户管理 / 角色管理 / 菜单管理
-│   ├── 健康管理 ── 健康数据看板 / 积分管理 / 兑换审核
-│   ├── 监控告警 ── 在线用户 / 操作日志 / 登录日志
-│   └── 定时任务 ── 任务调度 / 日志查看
-│
-└── 系统支撑功能
-    ├── 基础框架 ── 数据源管理 / 缓存配置
-    ├── 代码生成 ── 自动生成 CRUD 代码
-    └── 安全防护 ── XSS 过滤 / 重复提交拦截 / 敏感信息脱敏
-```
+**星辰健康管理系统**是一套面向企业的健康管理数字化解决方案，采用前后端分离架构。系统以「员工健康」为核心，通过游戏化的健康打卡获取积分、积分兑换健康商品、任务派发与申诉管理，并集成基于豆包（Doubao-Seed-2.0）大模型的多模态 AI 健康助手，为健康管理注入智能化能力。
 
-## 技术栈
+系统提供两大入口：
 
-### 后端
+| 入口 | 面向对象 | 核心功能 |
+|------|---------|---------|
+| **管理后台**（`XingChen-Vue3`） | 管理员 / HR | 用户与权限管理、健康积分管理、积分兑换审核、任务派发与验收、申诉处理、监控统计 |
+| **用户前台**（`xingchen-ui-user`） | 普通员工 | 每日健康打卡、AI 健康助手、健康数据总览、积分商城、个人中心 |
 
-| 技术 | 版本 | 说明 |
-|------|------|------|
-| Spring Boot | 4.0.3 | 核心框架 |
-| MyBatis | 4.0.1 | ORM 框架 |
-| Druid | 1.2.28 | 数据库连接池 |
-| Spring Security | - | 安全认证 |
-| JWT | 0.9.1 | Token 认证 |
-| Fastjson | 2.0.61 | JSON 处理 |
-| Quartz | - | 定时任务调度 |
-| SpringDoc | 3.0.2 | API 文档 |
-| Java | 17 | 运行环境 |
+---
 
-### 管理后台前端 (XingChen-Vue3)
-
-| 技术 | 版本 | 说明 |
-|------|------|------|
-| Vue | 3.x | 前端框架 |
-| Vite | 5.x | 构建工具 |
-| Element Plus | 2.13.1 | UI 组件库 |
-| Pinia | - | 状态管理 |
-| Vue Router | 4.x | 路由管理 |
-| ECharts | 5.6.0 | 图表可视化 |
-| Axios | 1.13.2 | HTTP 客户端 |
-
-### 用户端前端 (xingchen-ui-user)
-
-| 技术 | 版本 | 说明 |
-|------|------|------|
-| Vue | 3.3.x | 前端框架 |
-| Vite | 5.x | 构建工具 |
-| Element Plus | 2.4.x | UI 组件库 |
-| Pinia | 2.1.x | 状态管理 |
-| ECharts | 6.x | 图表可视化 |
-| html2canvas | 1.4.x | 截图导出 |
-| jsPDF | 4.x | PDF 生成 |
-
-### 数据库
-
-- MySQL 8.0+
-
-## 项目结构
+## 二、系统架构
 
 ```
-健康管理系统/
-├── XingChen-Vue/                    # 后端 + 用户端前端
-│   ├── xingchen-admin/              # 管理后台模块（启动入口）
-│   ├── xingchen-framework/          # 核心框架模块
-│   ├── xingchen-system/             # 系统业务模块
-│   ├── xingchen-quartz/             # 定时任务模块
-│   ├── xingchen-common/             # 公共工具模块
-│   ├── xingchen-generator/          # 代码生成模块
-│   ├── xingchen-ui-user/            # 用户端前端源码
-│   │   ├── src/
-│   │   │   ├── views/               # 页面组件
-│   │   │   │   ├── AiHealthAssistant.vue   # AI 健康助手
-│   │   │   │   ├── MyHealthData.vue        # 我的健康数据
-│   │   │   │   ├── PointsMall.vue          # 积分商城
-│   │   │   │   ├── index.vue               # 首页（打卡）
-│   │   │   │   ├── login.vue               # 登录
-│   │   │   │   ├── register.vue            # 注册
-│   │   │   │   └── profile.vue             # 个人中心
-│   │   │   ├── api/                 # API 接口
-│   │   │   ├── assets/              # 静态资源
-│   │   │   └── router/              # 路由配置
-│   │   └── vite.config.js
-│   ├── sql/                         # 数据库脚本
-│   ├── bin/                         # 运维脚本
-│   └── pom.xml
-│
-├── XingChen-Vue3/                   # 管理后台前端源码
-│   ├── src/
-│   │   ├── views/
-│   │   │   ├── ai/                  # AI 模块页面
-│   │   │   ├── hr/                  # 健康管理页面
-│   │   │   │   ├── dashboard.vue           # 健康数据看板
-│   │   │   │   ├── PointsManage.vue        # 积分管理
-│   │   │   │   └── RedemptionAudit.vue     # 兑换审核
-│   │   │   ├── system/              # 系统管理页面
-│   │   │   ├── monitor/             # 系统监控页面
-│   │   │   └── tool/                # 系统工具页面
-│   │   ├── api/                     # API 接口
-│   │   ├── components/              # 公共组件
-│   │   ├── store/                   # 状态管理
-│   │   └── router/                  # 路由配置
-│   └── vite.config.js
-│
-└── deploy/                          # 部署配置
-    └── xingchen-deploy/             # 部署包
-
-项目归档分类/
-├── 1-源代码/                         # 完整源代码副本
-├── 2-素材包/                         # 图片、图标等素材
-├── 3-数据库脚本/                     # SQL 初始化脚本
-├── 4-安装配置说明/                   # 部署配置文件与说明
-└── 5-设计文档/                       # 产品设计文档
+┌─────────────────────────────────────────────────────────────┐
+│                     客户端（浏览器）                          │
+├──────────────────┬──────────────────────────────────────────┤
+│   管理后台前端     │            用户前台前端                   │
+│  XingChen-Vue3   │      xingchen-ui-user                    │
+│  Vue3+ElementPlus│      Vue3+ElementPlus(轻量)               │
+│  Vite 6 + Pinia  │      Vite 5 + Pinia                      │
+├──────────────────┴──────────────────────────────────────────┤
+│              Nginx / Vite Dev Proxy（代理层）                 │
+├─────────────────────────────────────────────────────────────┤
+│                  Spring Boot 4.0 后端                        │
+│  admin(Controller入口) / framework(安全+拦截) / system(业务)  │
+│  quartz(定时任务) / generator(代码生成) / common(通用工具)     │
+├──────────────────────────┬──────────────────────────────────┤
+│      MySQL 8.x           │           Redis                  │
+│    (Druid 连接池)         │   (Token / 缓存 / 会话 / 限流)    │
+└──────────────────────────┴──────────────────────────────────┘
+                          │
+              火山方舟 Ark（豆包大模型，SSE 流式）
 ```
 
-## 快速开始
+**仓库目录结构：**
+
+```
+├── XingChen-Vue/          # 后端 Spring Boot（Maven 多模块）
+│   ├── xingchen-admin/        # 启动模块 + Controller 入口 + 配置文件
+│   ├── xingchen-framework/    # 安全配置、拦截器、过滤器
+│   ├── xingchen-system/       # 系统业务模块（用户/角色/积分/任务等）
+│   ├── xingchen-quartz/       # 定时任务模块
+│   ├── xingchen-generator/    # 代码生成模块
+│   ├── xingchen-common/       # 通用工具类、常量、异常
+│   └── sql/                   # 数据库初始化脚本
+├── XingChen-Vue3/         # 管理后台前端（Vue3 + Element Plus + Vite 6）
+├── xingchen-ui-user/      # 用户前台前端（Vue3 + Element Plus + Vite 5）
+├── docs/                  # 项目文档（部署文档、使用手册）
+├── 安装说明.txt           # 快速安装指引
+└── 一键启动.bat           # Windows 一键启动脚本（开发环境）
+```
+
+---
+
+## 三、核心功能
+
+### 管理后台（面向管理员 / HR）
+- **系统管理**：用户、角色、菜单、部门、岗位、字典、参数、通知公告
+- **积分管理**：员工积分余额查询、HR 手动加减积分、积分流水明细
+- **兑换审核**：积分兑换订单审核（通过 / 驳回）
+- **任务派发**：HR 派发任务 → 员工接受 → 提交完成结果 → HR 验收（通过 / 驳回）
+- **申诉处理**：员工对任务的申诉与提问，HR 回复
+- **监控中心**：在线用户、操作日志、登录日志、缓存监控、服务器监控、Druid 连接池监控
+- **AI 助手**：多模态 AI 对话（支持文本 + 图片）
+
+### 用户前台（面向普通员工）
+- **每日健康打卡**：睡眠、饮水、运动、久坐等多维度打卡，获取积分奖励（含连续打卡奖励）
+- **AI 健康助手**：与豆包大模型对话，支持上传图片的多模态健康咨询（SSE 流式输出）
+- **健康数据总览**：健康评分雷达图、趋势曲线
+- **积分商城**：浏览可兑换商品、提交兑换申请、查看兑换结果
+- **个人中心**：资料修改、密码修改、积分明细
+
+### 关键技术特性
+- JWT Token 认证 + Spring Security 权限拦截（RBAC 权限模型）
+- Redis 会话缓存、登录防暴力破解（错误 5 次锁定 10 分钟）
+- XSS 防护过滤、表单/接口防盗链（可配置开关）
+- AI 请求由后端统一代理（前端不接触 API Key），支持 SSE 流式响应
+- MyBatis + PageHelper 分页、Druid 连接池监控、Quartz 定时任务
+- 代码生成器一键生成 CRUD（xingchen-generator）
+
+---
+
+## 四、快速开始
+
+> 详细的环境搭建与部署流程见 **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**（开发部署文档），
+> 各端操作指南见 **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)**（使用手册）。
 
 ### 环境要求
 
-- JDK 17+
-- Node.js 18+
-- MySQL 8.0+
-- Maven 3.8+
-- Redis 6.0+
+- JDK 17+、Node.js 18+、Maven 3.8+、MySQL 8.0+、Redis 6.0+
 
-### 1. 初始化数据库
+### 三分钟启动（开发环境）
 
 ```bash
-# 创建数据库
-mysql -u root -p
-CREATE DATABASE xingcheng DEFAULT CHARACTER SET utf8mb4;
+# 1. 克隆仓库
+git clone https://github.com/tangrui13131/tea-dachuang.git
+cd tea-dachuang
 
-# 导入初始化脚本（按顺序执行）
-mysql -u root -p xingcheng < 健康管理系统/XingChen-Vue/sql/ry_20260321.sql
-mysql -u root -p xingcheng < 健康管理系统/XingChen-Vue/sql/points_log.sql
-mysql -u root -p xingcheng < 健康管理系统/XingChen-Vue/sql/redemption.sql
-mysql -u root -p xingcheng < 健康管理系统/XingChen-Vue/sql/quartz.sql
-```
+# 2. 初始化数据库：导入 XingChen-Vue/sql/ 下的全部 SQL
+#    （依次执行 ry_20260321.sql → points_log.sql → redemption.sql → task.sql → quartz.sql）
 
-### 2. 启动后端
+# 3. 修改后端配置（XingChen-Vue/xingchen-admin/src/main/resources/）：
+#    - application-druid.yml：数据库连接（已支持环境变量 DB_PASSWORD 等覆盖）
+#    - 复制 application-local.yml.example 为 application-local.yml 填入 AI Key（可选）
 
-```bash
-# 修改数据库连接配置
-# 编辑 xingchen-admin/src/main/resources/application-druid.yml
-# 修改 url、username、password
-
-# 编译打包
-cd 健康管理系统/XingChen-Vue
-mvn clean package -DskipTests
-
-# 启动服务
+# 4. 启动后端（端口 8080）
+cd XingChen-Vue && mvn clean package -DskipTests
 java -jar xingchen-admin/target/xingchen-admin.jar
+
+# 5. 启动管理后台前端（端口 5173）
+cd XingChen-Vue3 && npm install && npm run dev
+
+# 6. 启动用户前台前端（端口 81）
+cd xingchen-ui-user && npm install && npm run dev
 ```
 
-后端默认启动端口：`8080`
+**默认管理员账号：** `admin` / `admin123`（首次登录后请立即修改密码）
 
-### 3. 启动管理后台前端
+---
 
-```bash
-cd 健康管理系统/XingChen-Vue3
+## 五、安全说明
 
-# 安装依赖
-npm install
+本仓库已做以下安全处理，**请勿在仓库中提交任何真实密钥**：
 
-# 启动开发服务器
-npm run dev
-```
+- AI 火山方舟 API Key 通过环境变量 `ARK_API_KEY` 或不入库的 `application-local.yml` 注入（模板见 `application-local.yml.example`）
+- 数据库地址 / 账号 / 密码支持环境变量覆盖：`DB_HOST`、`DB_PORT`、`DB_NAME`、`DB_USERNAME`、`DB_PASSWORD`
+- Druid 控制台账号支持环境变量覆盖：`DRUID_CONSOLE_ADMIN`、`DRUID_CONSOLE_PWD`
+- `node_modules/`、`dist/`、`target/`、`application-local.yml` 等均已加入 `.gitignore`
 
-管理后台默认访问地址：`http://localhost:80`
+---
 
-### 4. 启动用户端前端
+## 六、技术栈明细
 
-```bash
-cd 健康管理系统/XingChen-Vue/xingchen-ui-user
+| 层级 | 技术 | 版本 |
+|------|------|------|
+| 后端框架 | Spring Boot | 4.0.3 |
+| 认证安全 | Spring Security + JWT | — |
+| ORM | MyBatis + PageHelper | — |
+| 数据库 / 缓存 | MySQL 8.0 / Redis 6+ | Druid 连接池 |
+| 定时任务 | Quartz | — |
+| AI 大模型 | 火山方舟 Ark（豆包 Doubao-Seed-2.0 Mini，OpenAI Responses 协议） | — |
+| 管理后台前端 | Vue 3.5 / Element Plus 2.13 / Vite 6 / Pinia 3 | — |
+| 用户前台前端 | Vue 3.3 / Element Plus 2.4 / Vite 5 / Pinia 2 | — |
 
-# 安装依赖
-npm install
+---
 
-# 启动开发服务器
-npm run dev
-```
+## 七、文档导航
 
-用户端默认访问地址：`http://localhost:81`
+| 文档 | 说明 |
+|------|------|
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | **开发部署文档**：环境搭建、数据库初始化、开发/生产部署全流程 |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | **使用手册**：管理后台与用户前台各模块操作指南 |
+| [安装说明.txt](安装说明.txt) | 快速安装指引（历史版本） |
+| [XingChen-Vue/doc/星辰环境使用手册.docx](XingChen-Vue/doc/星辰环境使用手册.docx) | 环境使用手册（Word 版） |
 
-## 默认账号
+---
 
-| 角色 | 用户名 | 密码 |
-|------|--------|------|
-| 管理员 | admin | admin123 |
+## 八、版权与许可
 
-> 首次登录后请及时修改默认密码。
-
-## 项目特色
-
-- **温馨治愈风格 UI** - 用户端采用柔和配色与圆角设计，营造温暖舒适的使用体验
-- **积分激励体系** - 通过每日打卡获取积分，积分可兑换健康商品，形成正向健康习惯闭环
-- **AI 健康助手** - 集成智能对话功能，为用户提供个性化的健康咨询与建议
-- **健康数据可视化** - 基于 ECharts 的多维度健康数据图表展示，直观了解健康状况
-- **完善的权限管理** - 基于 RBAC 的细粒度权限控制，支持菜单级、按钮级权限配置
-- **安全防护** - XSS 过滤、重复提交拦截、敏感信息脱敏等多层安全机制
-
-## 许可证
-
-MIT License
+本项目基于 [RuoYi-Vue](https://gitee.com/y_project/RuoYi-Vue) 二次开发，遵循其开源协议。项目代码仅供学习与大创项目展示使用。
